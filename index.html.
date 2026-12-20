@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thử Thách Trí Tuệ</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:white;
+ font-family:Arial,sans-serif;
+ display:flex;justify-content:center;
+ min-height:100vh;padding:20px;
+}
+.game{width:100%;max-width:500px}
+h1{text-align:center;color:#00e5ff}
+.card{
+ background:#151d30;padding:22px;
+ border:1px solid #263c5d;border-radius:18px;
+ margin-top:15px;
+}
+button,input{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:10px;font-size:16px;
+}
+button{background:#00c9ee;color:#06101b;font-weight:bold}
+button:disabled{opacity:.4}
+input{background:#26334a;color:white}
+.stats{display:flex;justify-content:space-between}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.levels button{background:#27344b;color:white}
+.levels button.active{background:#00c9ee;color:#06101b}
+#question{font-size:22px;line-height:1.5}
+#message{text-align:center;min-height:25px}
+</style>
+</head>
+<body>
+<div class="game">
+<h1>⚡ THỬ THÁCH TRÍ TUỆ</h1>
+<div class="card">
+<div class="stats">
+<span id="levelName">Cấp 1</span>
+<span>⭐ <b id="score">0</b></span>
+</div>
+<h3>Chọn cấp độ</h3>
+<div class="levels" id="levels"></div>
+</div>
+<div class="card">
+<p id="progress">Câu 1/5</p>
+<h2 id="question">Sẵn sàng chưa?</h2>
+<input id="answer" placeholder="Nhập câu trả lời...">
+<button onclick="checkAnswer()">TRẢ LỜI</button>
+<p id="message"></p>
+<button onclick="nextQuestion()" id="next" hidden>CÂU TIẾP THEO</button>
+</div>
+</div>
+<script>
+const data=[
+["Tân binh",[
+["1 + 1 bằng bao nhiêu?","2"],
+["Thủ đô Việt Nam?","hà nội"],
+["Một tuần có mấy ngày?","7"],
+["10 - 4 bằng bao nhiêu?","6"],
+["5 x 5 bằng bao nhiêu?","25"]]],
+["Tập sự",[
+["12 x 12 bằng bao nhiêu?","144"],
+["Thủ đô Nhật Bản?","tokyo"],
+["100 chia 10?","10"],
+["Một giờ có bao nhiêu phút?","60"],
+["Một tam giác có mấy cạnh?","3"]]],
+["Cao thủ",[
+["17 x 19 bằng bao nhiêu?","323"],
+["Một thế kỷ có bao nhiêu năm?","100"],
+["15 bình phương?","225"],
+["Ký hiệu hóa học của vàng?","au"],
+["Căn bậc hai của 169?","13"]]],
+["Thiên tài",[
+["29 x 31 bằng bao nhiêu?","899"],
+["Số La Mã X là số mấy?","10"],
+["2 mũ 10 bằng bao nhiêu?","1024"],
+["Hình lập phương có mấy mặt?","6"],
+["Căn bậc hai của 625?","25"]]]
+];
+let level=0,index=0,score=0,unlocked=0;
+let passed=false;
+const $=id=>document.getElementById(id);
+
+function drawLevels(){
+ $("levels").innerHTML="";
+ data.forEach((item,i)=>{
+  let b=document.createElement("button");
+  b.textContent=(i>unlocked?"🔒 ":"🔓 ")+"Cấp "+(i+1);
+  b.disabled=i>unlocked;
+  b.className=i===level?"active":"";
+  b.onclick=()=>{level=i;index=0;passed=false;render()};
+  $("levels").appendChild(b);
+ });
+}
+function render(){
+ drawLevels();
+ $("levelName").textContent="Cấp "+(level+1)+" - "+data[level][0];
+ $("score").textContent=score;
+ $("progress").textContent="Câu "+(index+1)+"/5";
+ $("question").textContent=data[level][1][index][0];
+ $("answer").value="";
+ $("answer").disabled=false;
+ $("message").textContent="";
+ $("next").hidden=true;
+ $("answer").focus();
+}
+function checkAnswer(){
+ if(passed)return;
+ let a=$("answer").value.trim().toLowerCase();
+ if(!a)return;
+ let correct=data[level][1][index][1];
+ if(a===correct){
+  score+=10;
+  passed=true;
+  $("score").textContent=score;
+  $("message").textContent="🎉 Chính xác! +10 điểm";
+  $("next").hidden=false;
+  $("answer").disabled=true;
+ }else{
+  $("message").textContent="❌ Chưa đúng, thử lại nhé!";
+ }
+}
+function nextQuestion(){
+ if(!passed)return;
+ if(index<4){
+  index++;
+ }else if(level<data.length-1){
+  unlocked=Math.max(unlocked,level+1);
+  level++;
+  index=0;
+  alert("🏆 Hoàn thành cấp độ!");
+ }else{
+  alert("🏆 CHÚC MỪNG! BẠN ĐÃ PHÁ ĐẢO!");
+  return;
+ }
+ passed=false;
+ render();
+}
+render();
+</script>
+</body>
+</html>
